@@ -1,0 +1,91 @@
+---
+import HeroSection from "./HeroSection.astro";
+import ChipPanel from "./ChipPanel.astro";
+import ProjectWidget from "./ProjectWidget.astro";
+import { languages } from "../data/languages";
+import { tools } from "../data/tools";
+import { projects } from "../data/projects";
+import { linuxDistros } from "../data/linuxDistros";
+import { cloudServices } from "../data/cloud";
+
+const projectTypes = [
+    "All",
+    ...Array.from(new Set(projects.map((project) => project.type))),
+];
+---
+
+<section class="shell">
+    <HeroSection />
+
+    <main class="grid">
+        <ChipPanel
+            title="Languages"
+            description="My preferred go-to languages for projects of different kinds. Started with Python, then TypeScript, and now Rust!"
+            items={languages}
+            accentClass={undefined}
+        />
+
+        <ChipPanel
+            title="IDEs & tools"
+            description="What I use to help me write code, manage projects, and get things done. I like to keep my toolset minimal and efficient, only using IDEs other than VS Code when I need to."
+            items={tools}
+        />
+
+        <ChipPanel
+            title="Cloud services"
+            description="What I've used to host projects before, current and old!"
+            items={cloudServices}
+        />
+
+        <ChipPanel
+            title="Linux distros"
+            description="What I use on my servers, virtual machines, laptops, and my Pi! KDE Plasma user :)"
+            items={linuxDistros}
+            isDistro={true}
+        />
+
+        <ProjectWidget projects={projects} projectTypes={projectTypes} />
+    </main>
+</section>
+
+<style>
+    :global(html) {
+        min-height: 100%;
+    }
+
+    :global(body) {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, "Segoe UI", sans-serif;
+        background-color: #07060f;
+        background-image:
+            radial-gradient(
+                circle at top left,
+                rgba(130, 92, 246, 0.32),
+                transparent 28%
+            ),
+            linear-gradient(135deg, #07060f 0%, #16102d 45%, #23153d 100%);
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        background-size: cover;
+        color: #f7f3ff;
+    }
+
+    .shell {
+        min-height: 100vh;
+        padding: 2.5rem;
+        box-sizing: border-box;
+    }
+
+    .grid {
+        display: grid;
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+        .shell {
+            padding: 1rem;
+        }
+    }
+</style>

@@ -1,0 +1,223 @@
+---
+interface Project {
+    title: string;
+    type: string;
+    description: string;
+    href: string;
+    primaryLanguages: string[];
+    tags: string[];
+}
+
+interface Props {
+    projects: Project[];
+    projectTypes: string[];
+}
+
+const { projects, projectTypes } = Astro.props as Props;
+---
+
+<section class="panel panel-wide">
+    <div class="panel-title">
+        <h2>Projects</h2>
+        <p>What I'm been working on lately in the world of open-source.</p>
+    </div>
+    <div class="project-filters">
+        {
+            projectTypes.map((type) => (
+                <button class="filter-pill" data-type={type}>
+                    {type}
+                </button>
+            ))
+        }
+    </div>
+    <div class="project-list">
+        {
+            projects.map((project) => (
+                <article class="project-card" data-type={project.type}>
+                    <div>
+                        <div class="project-meta-row">
+                            <span class="type-pill">{project.type}</span>
+                            <a
+                                href={project.href}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                View →
+                            </a>
+                        </div>
+                        <h3>{project.title}</h3>
+                        <p>{project.description}</p>
+                    </div>
+                    <div class="language-row">
+                        {project.primaryLanguages.map((language) => (
+                            <span class="language-pill">{language}</span>
+                        ))}
+                    </div>
+                    <div class="tag-row">
+                        {project.tags.map((tag) => (
+                            <span class="tag">{tag}</span>
+                        ))}
+                    </div>
+                </article>
+            ))
+        }
+    </div>
+</section>
+
+<style>
+    .panel {
+        padding: 1.4rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .panel-wide {
+        grid-column: 1 / -1;
+    }
+
+    .panel-title h2 {
+        margin: 0 0 0.3rem;
+        font-size: 1.15rem;
+    }
+
+    .panel-title p {
+        margin: 0 0 1rem;
+        color: #c3b8de;
+    }
+
+    .project-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        margin-bottom: 1rem;
+    }
+
+    .filter-pill {
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.08);
+        color: #f5ebff;
+        padding: 0.55rem 0.85rem;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 180ms ease;
+    }
+
+    .filter-pill.active {
+        background: linear-gradient(
+            135deg,
+            rgba(120, 86, 255, 0.95),
+            rgba(208, 92, 255, 0.88)
+        );
+        box-shadow: 0 10px 24px rgba(109, 74, 255, 0.24);
+    }
+
+    .project-list {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .project-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.9rem;
+        padding: 1rem;
+        border-radius: 16px;
+        background: rgba(8, 8, 18, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .project-card.is-hidden {
+        display: none;
+    }
+
+    .project-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.55rem;
+    }
+
+    .project-meta-row a {
+        color: #bcaefc;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .type-pill,
+    .language-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .type-pill {
+        background: rgba(120, 86, 255, 0.24);
+        color: #d7ccff;
+    }
+
+    .language-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    .language-pill {
+        background: rgba(255, 129, 184, 0.2);
+        color: #ffd8eb;
+    }
+
+    .project-card h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+    }
+
+    .project-card p {
+        margin: 0;
+        color: #cfc7e8;
+        line-height: 1.6;
+    }
+
+    .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    .tag {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(120, 86, 255, 0.2);
+        color: #dcd2ff;
+    }
+</style>
+
+<script>
+    const filterButtons = Array.from(document.querySelectorAll(".filter-pill"));
+    const projectCards = Array.from(document.querySelectorAll(".project-card"));
+
+    filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const selectedType = button.getAttribute("data-type");
+
+            filterButtons.forEach((item) =>
+                item.classList.toggle("active", item === button),
+            );
+
+            projectCards.forEach((card) => {
+                const matches =
+                    selectedType === "All" ||
+                    card.getAttribute("data-type") === selectedType;
+                card.classList.toggle("is-hidden", !matches);
+            });
+        });
+    });
+</script>

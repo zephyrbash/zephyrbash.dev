@@ -1,0 +1,181 @@
+---
+interface Item {
+    name: string;
+    href: string;
+    icon: { path: string; hex?: string } | null;
+    accent?: string;
+}
+
+interface Props {
+    title: string;
+    description: string;
+    items: Item[];
+    accentClass?: string;
+    isDistro?: boolean;
+}
+
+const {
+    title,
+    description,
+    items,
+    accentClass,
+    isDistro = false,
+} = Astro.props as Props;
+
+function renderIcon(icon: { path: string; hex?: string } | null) {
+    if (!icon) return "";
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${icon.path}"></path></svg>`;
+}
+
+function getContrastText(hex: string) {
+    const normalized = hex.replace("#", "");
+    const value =
+        normalized.length === 3
+            ? normalized
+                  .split("")
+                  .map((char) => char + char)
+                  .join("")
+            : normalized;
+    const intValue = parseInt(value, 16);
+    const red = (intValue >> 16) & 255;
+    const green = (intValue >> 8) & 255;
+    const blue = intValue & 255;
+    const luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+
+    return luminance > 0.6 ? "#111827" : "#ffffff";
+}
+
+function getChipStyle(item: Item) {
+    if (accentClass) {
+        return `background: ${accentClass};`;
+    }
+
+    const icon = item.icon;
+    const hex = icon?.hex;
+
+    if (hex) {
+        const color = hex.startsWith("#") ? hex : `#${hex}`;
+        const textColor = getContrastText(color);
+        return `background: ${color}; color: ${textColor};`;
+    }
+
+    if (item.accent) {
+        return `background: ${item.accent};`;
+    }
+
+    return undefined;
+}
+---
+
+<section class="panel">
+    <div class="panel-title">
+        <h2>{title}</h2>
+        <p>{description}</p>
+    </div>
+    <div class="chip-list">
+        {
+            items.map((item) => (
+                <a
+                    class={`chip${isDistro ? " chip-distro" : ""}`}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={
+                        accentClass
+                            ? `background: ${accentClass};`
+                            : getChipStyle(item)
+                    }
+                >
+                    {item.icon && (
+                        <span
+                            class="chip-icon"
+                            set:html={renderIcon(item.icon)}
+                        />
+                    )}
+                    <span class="chip-label">{item.name}</span>
+                </a>
+            ))
+        }
+    </div>
+</section>
+
+<style>
+    .panel {
+        padding: 1.4rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .panel-title h2 {
+        margin: 0 0 0.3rem;
+        font-size: 1.15rem;
+    }
+
+    .panel-title p {
+        margin: 0 0 1rem;
+        color: #c3b8de;
+    }
+
+    .chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: 999px;
+        background: linear-gradient(
+            135deg,
+            rgba(120, 86, 255, 0.95),
+            rgba(208, 92, 255, 0.9)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 10px 24px rgba(109, 74, 255, 0.28);
+        color: #ffffff;
+        text-decoration: none;
+        transition:
+            transform 180ms ease,
+            box-shadow 180ms ease;
+        line-height: 1;
+    }
+
+    .chip-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        color: inherit;
+    }
+
+    .chip-label {
+        display: inline-flex;
+        align-items: center;
+        line-height: 1;
+    }
+
+    .chip:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(109, 74, 255, 0.36);
+    }
+
+    .chip-distro {
+        background: linear-gradient(
+            135deg,
+            rgba(64, 132, 255, 0.95),
+            rgba(104, 235, 194, 0.88)
+        );
+    }
+
+    .chip :global(svg) {
+        width: 18px;
+        height: 18px;
+        display: block;
+        color: inherit;
+    }
+</style>
